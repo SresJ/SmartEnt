@@ -66,8 +66,8 @@ def _normalize_severity(raw_severity: str) -> SeverityLevel:
     return SeverityLevel.INFORMATIONAL
 
 
-def _build_scanner_env(bin_path: Optional[str] = None) -> Dict[str, str]:
-    """Ensures venv/bin and ~/.foundry/bin are on PATH for subprocesses."""
+def _build_scanner_env(bin_path: Optional[str] = None, solc_version: Optional[str] = None) -> Dict[str, str]:
+    """Ensures venv/bin and ~/.foundry/bin are on PATH, and optionally sets SOLC_VERSION."""
     env = os.environ.copy()
     extra_dirs = []
     if bin_path:
@@ -79,6 +79,8 @@ def _build_scanner_env(bin_path: Optional[str] = None) -> Dict[str, str]:
     if os.path.exists(foundry_bin):
         extra_dirs.append(foundry_bin)
     env["PATH"] = os.pathsep.join(extra_dirs + [env.get("PATH", "")])
+    if solc_version:
+        env["SOLC_VERSION"] = solc_version
     return env
 
 
@@ -87,7 +89,8 @@ def _compile_runtime_bytecode(solidity_code: str, contract_name: str = "Contract
     solc_bin = _resolve_venv_bin("solc")
     if not solc_bin or not solidity_code.strip():
         return None
-    env = _build_scanner_env(solc_bin)
+    pragma_ver = detect_pragma_version(solidity_code)
+    env = _build_scanner_env(solc_bin, solc_version=pragma_ver)
     with tempfile.TemporaryDirectory(prefix="smartent_solc_") as tmp_dir:
         sol_path = os.path.join(tmp_dir, f"{contract_name}.sol")
         with open(sol_path, "w") as f:
@@ -95,9 +98,20 @@ def _compile_runtime_bytecode(solidity_code: str, contract_name: str = "Contract
         try:
             proc = subprocess.run([solc_bin, "--bin-runtime", sol_path], env=env, capture_output=True, text=True, timeout=20)
             if proc.returncode == 0:
-                lines = [l.strip() for l in proc.stdout.splitlines() if l.strip() and not l.startswith("=") and not l.startswith("Binary")]
-                if lines and all(c in "0123456789abcdefABCDEF" for c in lines[-1]):
-                    return "0x" + lines[-1]
+                # Match the specific target contract section if multiple contracts exist in file
+                sections = re.split(r"=======\s*([^=]+?)\s*=======", proc.stdout)
+                fallback_hex = None
+                for i in range(1, len(sections) - 1, 2):
+                    header = sections[i].strip()
+                    body = sections[i + 1]
+                    hex_lines = [l.strip() for l in body.splitlines() if l.strip() and not l.startswith("Binary")]
+                    if hex_lines and all(c in "0123456789abcdefABCDEF" for c in hex_lines[-1]):
+                        candidate = "0x" + hex_lines[-1]
+                        fallback_hex = candidate
+                        if header.endswith(f":{contract_name}"):
+                            return candidate
+                if fallback_hex:
+                    return fallback_hex
         except Exception:
             pass
     return None
@@ -124,7 +138,8 @@ def run_slither_scan(
             "error": "Slither binary not found."
         }
 
-    env = _build_scanner_env(slither_bin)
+    pragma_ver = detect_pragma_version(solidity_code)
+    env = _build_scanner_env(slither_bin, solc_version=pragma_ver)
     with tempfile.TemporaryDirectory(prefix="smartent_slither_") as tmp_dir:
         sol_path = os.path.join(tmp_dir, f"{contract_name}.sol")
         with open(sol_path, "w") as f:

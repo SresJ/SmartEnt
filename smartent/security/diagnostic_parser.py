@@ -24,12 +24,12 @@ def verify_semantic_spec(
     """
     Verifies generated Solidity against Module 1's `design_spec` to detect semantic
     or authorization bypasses (e.g., restricted functions missing access modifiers).
+    Supports both single-line and multi-line Solidity function signatures.
     """
     if not solidity_code or not design_spec:
         return []
 
     findings: List[AuditFinding] = []
-    lines = solidity_code.splitlines()
 
     for func in design_spec.get("functions") or []:
         fname = func.get("name", "")
@@ -37,29 +37,29 @@ def verify_semantic_spec(
         if not fname or required_access in ("", "public", "external", "public view", "external view"):
             continue
 
-        pattern = re.compile(rf"function\s+{re.escape(fname)}\s*\([^)]*\)\s*([^{{;]+)")
-        for idx, line in enumerate(lines, 1):
-            match = pattern.search(line)
-            if match:
-                sig_tail = match.group(1)
-                if required_access not in sig_tail and "only" not in sig_tail:
-                    findings.append(AuditFinding(
-                        tool="SemanticSpec",
-                        severity=SeverityLevel.HIGH,
-                        swc_id="SWC-105",
-                        check="missing-access-modifier",
-                        line_start=idx,
-                        line_end=idx,
-                        description=f"Function `{fname}` requires `{required_access}` per SystemDesignSpec but lacks access control."
-                    ))
-                break
+        pattern = re.compile(rf"function\s+{re.escape(fname)}\s*\([^)]*\)\s*([^{{;]+)", re.DOTALL)
+        match = pattern.search(solidity_code)
+        if match:
+            sig_tail = match.group(1)
+            if required_access not in sig_tail and "only" not in sig_tail:
+                line_no = solidity_code[:match.start()].count("\n") + 1
+                findings.append(AuditFinding(
+                    tool="SemanticSpec",
+                    severity=SeverityLevel.HIGH,
+                    swc_id="SWC-105",
+                    check="missing-access-modifier",
+                    line_start=line_no,
+                    line_end=line_no,
+                    description=f"Function `{fname}` requires `{required_access}` per SystemDesignSpec but lacks access control."
+                ))
 
     return findings
 
 
 def _lines_overlap(a_start: int, a_end: int, b_start: int, b_end: int) -> bool:
+    # Bytecode-only findings (line 0) with matching SWC should merge with source-mapped findings
     if a_start == 0 or b_start == 0:
-        return a_start == b_start
+        return True
     return not (a_end < b_start or b_end < a_start)
 
 
@@ -90,7 +90,12 @@ def deduplicate_findings(findings: List[AuditFinding]) -> List[AuditFinding]:
                 and _lines_overlap(candidate.line_start, candidate.line_end, existing.line_start, existing.line_end)
             )
             if same_swc or same_check:
-                if severity_rank[candidate.severity] > severity_rank[existing.severity]:
+                # Prefer source-mapped finding (line_start > 0) or higher severity
+                prefer_candidate = (
+                    severity_rank[candidate.severity] > severity_rank[existing.severity]
+                    or (existing.line_start == 0 and candidate.line_start > 0 and severity_rank[candidate.severity] == severity_rank[existing.severity])
+                )
+                if prefer_candidate:
                     deduped[idx] = candidate
                 merged = True
                 break
