@@ -108,6 +108,7 @@ if __name__ == "__main__":
     print("\n" + "=" * 75)
     print("             Empirical Multi-Agent Module 2 Handoff Manifest             ")
     print("=" * 75)
+    build_arts = pkg.get("build_artifacts") or {}
     summary = {
         "contract_name": pkg.get("contract_name"),
         "compilation_passed": pkg.get("compilation_passed"),
@@ -115,11 +116,11 @@ if __name__ == "__main__":
         "empirical_puf_samples_count": len(pkg.get("empirical_puf_dataset", [])),
         "sample_puf_hash": pkg.get("empirical_puf_dataset", [{}])[0].get("puf_hash"),
         "build_artifacts_summary": {
-            "abi_items": len(pkg.get("build_artifacts", {}).get("abi", [])),
-            "bytecode_prefix": str(pkg.get("build_artifacts", {}).get("bytecode", ""))[:42] + "...",
-            "deployed_bytecode_prefix": str(pkg.get("build_artifacts", {}).get("deployed_bytecode", ""))[:42] + "...",
-            "compiler_version": pkg.get("build_artifacts", {}).get("compiler_version"),
-            "optimizer_runs": pkg.get("build_artifacts", {}).get("optimizer_runs")
+            "abi_items": len(build_arts.get("abi", [])),
+            "bytecode_prefix": str(build_arts.get("bytecode", ""))[:42] + "...",
+            "deployed_bytecode_prefix": str(build_arts.get("deployed_bytecode", ""))[:42] + "...",
+            "compiler_version": build_arts.get("compiler_version"),
+            "optimizer_runs": build_arts.get("optimizer_runs")
         },
         "total_graph_steps": len(pkg.get("execution_history", []))
     }

@@ -5,7 +5,7 @@ Project: An Adaptive Multi-Agent LLM Framework for Automated Smart Contract Gene
 """
 
 from typing import Dict, Any, List, Optional, TypedDict
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from enum import Enum
 
 
@@ -75,6 +75,12 @@ class AuditFinding(BaseModel):
     line_end: int = Field(default=0, ge=0, description="1-based end line in Solidity source")
     description: str = Field(default="", description="Raw finding message from scanner")
 
+    @model_validator(mode="after")
+    def _normalize_line_range(self) -> "AuditFinding":
+        if self.line_start > 0 and self.line_end < self.line_start:
+            self.line_end = self.line_start
+        return self
+
 
 class RepairDirective(BaseModel):
     """Filtered, actionable High/Medium repair directive for the Developer Agent."""
@@ -86,6 +92,12 @@ class RepairDirective(BaseModel):
     line_end: int = Field(default=0, ge=0)
     diagnostic_summary: str
 
+    @model_validator(mode="after")
+    def _normalize_line_range(self) -> "RepairDirective":
+        if self.line_start > 0 and self.line_end < self.line_start:
+            self.line_end = self.line_start
+        return self
+
 
 class IterationMetric(BaseModel):
     """Per-iteration latency, noise-reduction, and verification metrics."""
@@ -96,7 +108,7 @@ class IterationMetric(BaseModel):
     foundry_s: float = Field(default=0.0, ge=0.0)
     raw_findings_count: int = Field(default=0, ge=0)
     filtered_findings_count: int = Field(default=0, ge=0)
-    noise_reduction_pct: float = Field(default=0.0, ge=0.0)
+    noise_reduction_pct: float = Field(default=0.0, ge=0.0, le=100.0)
     compilation_passed: bool = False
     tests_passed: bool = False
 
@@ -106,7 +118,13 @@ class Module1ExportPackage(BaseModel):
     contract_name: str
     solidity_code: str
     design_spec: Dict[str, Any] = Field(default_factory=dict)
-    build_artifacts: BuildArtifacts = Field(default_factory=BuildArtifacts)
+    build_artifacts: Optional[BuildArtifacts] = Field(default_factory=BuildArtifacts)
+
+    @model_validator(mode="after")
+    def _ensure_build_artifacts(self) -> "Module1ExportPackage":
+        if self.build_artifacts is None:
+            self.build_artifacts = BuildArtifacts()
+        return self
 
 
 # ---------------------------------------------------------------------------
@@ -145,6 +163,10 @@ def create_initial_state(
     max_audit_iterations: int = 5
 ) -> SmartContractState:
     """Helper to initialize graph state with clean default values."""
+    validated_mode = ScanMode(scan_mode).value
+    if max_audit_iterations < 1:
+        raise ValueError("max_audit_iterations must be >= 1")
+
     return SmartContractState(
         user_prompt=user_prompt,
         design_spec={},
@@ -164,7 +186,7 @@ def create_initial_state(
         test_results={},
         audit_iteration=0,
         max_audit_iterations=max_audit_iterations,
-        scan_mode=scan_mode,
+        scan_mode=validated_mode,
         metrics_log=[],
         escalated_for_manual_review=False
     )
