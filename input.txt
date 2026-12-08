@@ -1,0 +1,14 @@
+Wafer registry for TSMC
+Chip handover from OSAT
+Automotive PUF key authentication
+5XOR PUF chip verification
+Testing facility inspection sign-off
+python3 main.py --model qwen2.5-coder:1.5b "Spacecraft radiation hardened FPGA tracking"
+python3 main.py --model qwen2.5-coder:1.5b "Medical implant chip authentication with PUF"
+python3 main.py --model qwen2.5-coder:1.5b "Smartphone processor handover from Samsung to Foxconn"
+python3 main.py --model qwen2.5-coder:1.5b "Drone flight controller hardware identity binding"
+python3 main.py --model qwen2.5-coder:1.5b "Smart grid nuclear sensor authentication"
+
+python3 main.py --model qwen2.5-coder:1.5b "Wafer registry for TSMC with batch yield tracking"
+python3 main.py --model qwen2.5-coder:1.5b "Automotive ECU recall and PUF authentication"
+

@@ -1,0 +1,93 @@
+Here is a plain English explanation of what is happening under the hood, followed by step-by-step instructions so you can run manual tests yourself!
+
+---
+
+## 💡 What's Happening in Layman's Terms
+
+### 1. The Real-World Problem: Microchip Counterfeiting
+When semiconductor microchips are manufactured, they go through multiple stages across different locations:
+1. **The Fab (Foundry):** Manufactures the raw silicon wafer.
+2. **The OSAT (Assembly & Testing):** Packages and tests the individual chips.
+
+During shipping between these locations, stolen, counterfeit, or defective chips can be swapped into the supply chain.
+
+### 2. The Smart Contract & PUF Fingerprint Solution
+To prevent tampering, we use **blockchain smart contracts** (automated digital agreements) combined with **PUFs (Physical Unclonable Functions)**:
+- A **PUF** is a microscopic, unique physical fingerprint inherent to each silicon chip—impossible to clone.
+- When a Fab hands over chips to an OSAT facility, the smart contract requires a mathematical puzzle (challenge-response hash) based on the chip's physical fingerprint before transferring ownership.
+
+### 3. What Milestone E2 Accomplishes
+Writing these hardware tracking contracts by hand is slow and complex. In **E2**, we built an AI system that automates this:
+
+1. **You ask in Plain English:** *"Create a smart contract to track chip handovers between Fab and OSAT with PUF fingerprint verification."*
+2. **AI Developer Agent Generates Code:** The AI writes the complete, production-grade **Solidity smart contract** (`SemiconductorTracker.sol`).
+3. **Regex Code Sanitizer Cleans Output:** The system strips out conversational text and markdown formatting, leaving only pure, executable smart contract code.
+4. **Foundry Virtual Sandbox Compiles It:** A tool called `forge` builds the contract inside an isolated sandbox to ensure there are **0 compilation or syntax errors**.
+5. **Generates EVM Bytecode & ABI:** Outputs the raw binary machine code (`Bytecode`) and interface (`ABI`), making it ready for deployment or security auditing.
+
+---
+
+## 🛠️ Step-by-Step Guide for Manual Testing
+
+You can run these 3 quick commands in your terminal to test every component of Milestone E2 yourself!
+
+### Open Terminal & Navigate to the Project Directory
+```bash
+cd /home/sres/Code/project/SmartEnt
+```
+
+---
+
+### Test 1: Run the Complete E2 Pipeline Harness (Recommended)
+
+Run the full end-to-end driver script:
+```bash
+PATH="$HOME/.foundry/bin:$PATH" python3 e2_pipeline.py
+```
+
+**What you will see happening step-by-step in terminal:**
+- **Step 1 (Infrastructure Check):** Checks if Ollama AI server is available and verifies that Foundry (`forge`) is installed.
+- **Step 2 (State Setup):** Sets up the requirements for a Fab-to-OSAT handover.
+- **Step 3 (AI Code Generation):** Developer Agent synthesizes the `SemiconductorTracker.sol` contract.
+- **Step 4 (Sandboxed Build):** Runs `forge build` in a temporary virtual folder.
+- **Step 5 (Verification & Output):** Prints `Passed = True` (0 errors), extracts 13 ABI function/event definitions, and outputs the EVM bytecode hex string.
+
+---
+
+### Test 2: Test the Single-Agent Developer Generator Directly
+
+Run the isolated AI Developer Agent script:
+```bash
+python3 e2_developer_agent.py
+```
+
+**What this shows:**
+- Demonstrates how the Developer Agent constructs prompts for semiconductor supply chain logic and outputs pragma `^0.8.20` Solidity code with custom modifiers like `onlyFoundry` and `onlyOSAT`.
+
+---
+
+### Test 3: Test the Ollama Client & Regex Code Cleaner
+
+Run the Ollama client script:
+```bash
+python3 e2_ollama_client.py
+```
+
+**What this shows:**
+- Checks connection to local Ollama server endpoint (`http://localhost:11434`).
+- Demonstrates how raw AI output containing markdown text (` ```solidity ... ``` `) is cleaned into pure Solidity.
+
+---
+
+### 🚀 Optional: Running with a Live Local Ollama AI Model
+
+If you have Ollama installed on your system and want to try running a local coding model live:
+1. Start Ollama in a separate terminal:
+   ```bash
+   ollama serve
+   ```
+2. Pull a coding model (e.g. DeepSeek Coder or Qwen 2.5 Coder):
+   ```bash
+   ollama pull deepseek-coder
+   ```
+3. Run `e2_pipeline.py` again—it will automatically detect the live Ollama endpoint!

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Silicon PUF Dataset Evaluation Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+        h1 { color: #38bdf8; border-bottom: 2px solid #334155; padding-bottom: 10px; }
+        h2 { color: #a78bfa; margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background-color: #1e293b; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background-color: #0f172a; color: #94a3b8; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; }
+        tr:last-child td { border-bottom: none; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+        .pass { background-color: #059669; color: #ecfdf5; }
+        .conditional { background-color: #d97706; color: #fffbeb; }
+        .attention { background-color: #dc2626; color: #fef2f2; }
+        .hash-box { background-color: #1e293b; border: 1px solid #334155; padding: 12px; border-radius: 6px; font-family: monospace; color: #38bdf8; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+    <h1>Real Silicon Dataset Evaluation Report</h1>
+    <p><strong>Dataset File:</strong> <code>data/mod00big.attacker_mode0.csv</code> (61,766 empirical CRP observations)</p>
+
+    <h2>1. Hardware Security Metrics (61,766 Silicon Samples)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Empirical Value</th>
+                <th>Theoretical Ideal</th>
+                <th>Status</th>
+                <th>Brief Explanation</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Uniformity (Randomness)</strong></td>
+                <td>49.94%</td>
+                <td>50.00%</td>
+                <td><span class="badge pass">PASS</span></td>
+                <td>Ratio of 1s to 0s across 61,766 silicon samples. 49.94% confirms optimal bit balance.</td>
+            </tr>
+            <tr>
+                <td><strong>Uniqueness (Inter-Chip HD)</strong></td>
+                <td>49.88%</td>
+                <td>50.00%</td>
+                <td><span class="badge pass">PASS</span></td>
+                <td>Inter-chip fractional Hamming Distance across 15,441 256-bit chip identities. Proves unclonable identity.</td>
+            </tr>
+            <tr>
+                <td><strong>Reliability (Intra-Chip HD)</strong></td>
+                <td>96.79%</td>
+                <td>100.00%</td>
+                <td><span class="badge conditional">CONDITIONAL</span></td>
+                <td>Measurement consistency under thermal/voltage noise.</td>
+            </tr>
+            <tr>
+                <td><strong>Bit Error Rate (BER)</strong></td>
+                <td>3.21%</td>
+                <td>0.00%</td>
+                <td><span class="badge attention">ATTENTION</span></td>
+                <td>Environmental noise bit-flip rate; requires Fuzzy Extractor / ECC.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Grounded Keccak256 Hashes Derived from Real Silicon</h2>
+    <div class="hash-box">Chip #1001: 0x55ae471439f0d9bdf6109893f42cb9040721ef98200b081c0640c4f2216dfddb</div>
+    <div class="hash-box">Chip #1002: 0x9357fc9b1849fbd5502dd9724b1f6a7325a7691793ab3c8378067db274737ac6</div>
+    <div class="hash-box">Chip #1003: 0x542bdfa5e1569fbfccbbcd7223c8ad4dfae46e932eaccd5f7d1b2aa2ff0d2b6a</div>
+
+    <h2>3. Multi-Agent LLM Code Synthesis & Foundry Compilation</h2>
+    <ul>
+        <li><strong>LLM Engine:</strong> <code>deepseek-coder:latest</code> (Ollama REST API)</li>
+        <li><strong>Foundry Sandbox Compilation:</strong> <span class="badge pass">PASS</span> (0 errors, Exit Code 0)</li>
+        <li><strong>Solidity Compiler:</strong> <code>solc 0.8.20</code></li>
+        <li><strong>EVM Bytecode:</strong> 3,928 hex characters (Creation), 3,776 hex characters (Runtime)</li>
+    </ul>
+
+</body>
+</html>

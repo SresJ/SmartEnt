@@ -1,0 +1,58 @@
+{
+  "dataset_name": "Empirical Mode 0 Reconfigurable PUF CRP Dataset",
+  "total_chips": 5,
+  "hash_algorithm": "Keccak256",
+  "baseline_mode": 0,
+  "records": [
+    {
+      "chip_id": 1001,
+      "raw_response_length_bits": 256,
+      "puf_hash": "0x55ae471439f0d9bdf6109893f42cb9040721ef98200b081c0640c4f2216dfddb",
+      "mode": 0,
+      "session_id": 20260901,
+      "current_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "state": "Fab",
+      "source_dataset": "mod00big.attacker_mode0.csv"
+    },
+    {
+      "chip_id": 1002,
+      "raw_response_length_bits": 256,
+      "puf_hash": "0x9357fc9b1849fbd5502dd9724b1f6a7325a7691793ab3c8378067db274737ac6",
+      "mode": 0,
+      "session_id": 20260902,
+      "current_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "state": "Fab",
+      "source_dataset": "mod00big.attacker_mode0.csv"
+    },
+    {
+      "chip_id": 1003,
+      "raw_response_length_bits": 256,
+      "puf_hash": "0x542bdfa5e1569fbfccbbcd7223c8ad4dfae46e932eaccd5f7d1b2aa2ff0d2b6a",
+      "mode": 0,
+      "session_id": 20260903,
+      "current_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "state": "Fab",
+      "source_dataset": "mod00big.attacker_mode0.csv"
+    },
+    {
+      "chip_id": 1004,
+      "raw_response_length_bits": 256,
+      "puf_hash": "0x2067a57f3bffb7190c8021713d98dc9393d4a2a8e8248570f064952adbf41f82",
+      "mode": 0,
+      "session_id": 20260904,
+      "current_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "state": "Fab",
+      "source_dataset": "mod00big.attacker_mode0.csv"
+    },
+    {
+      "chip_id": 1005,
+      "raw_response_length_bits": 256,
+      "puf_hash": "0xed046f2f9964d9c29f76bb420457efedbce41c1ebd3f55a72d723fd65f15de38",
+      "mode": 0,
+      "session_id": 20260905,
+      "current_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "state": "Fab",
+      "source_dataset": "mod00big.attacker_mode0.csv"
+    }
+  ]
+}

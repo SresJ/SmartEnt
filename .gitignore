@@ -1,0 +1,25 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local vector DB & OS junk
+data/chroma_db/
+data/Dataset/__MACOSX/
+.DS_Store
+
+# Environment & secrets
+.env
+.env.*
+
+# Temporary Foundry sandbox artifacts
+out/
+cache/
+broadcast/
